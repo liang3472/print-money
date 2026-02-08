@@ -1,0 +1,39 @@
+# Polymarket 15 分钟市场套利监控 — 配置示例
+# 复制为 config.yaml 并填写钉钉 Webhook 等
+
+schedule:
+  # 每小时内的扫描分钟（可多选）
+  minutes: [0, 15, 30, 45]
+  # 在以上分钟基础上的偏移 n 分钟（实际执行：2→2,17,32,47 分）
+  offset_minutes: 2
+
+lookback:
+  # 往前推的 15 分钟时段数量
+  periods: 5
+
+alert:
+  # 连续相同结果次数达到此值才触发钉钉告警
+  consecutive_count: 3
+
+# 监控标的（小写），对应 Polymarket 上的 15 分钟 UP/DOWN 市场
+assets: ["btc", "eth", "sol"]
+
+dingtalk:
+  # 钉钉群机器人 Webhook URL（必填）
+  webhook_url: "https://oapi.dingtalk.com/robot/send?access_token=YOUR_TOKEN"
+  # 若机器人开启了“加签”安全设置，填写此处；否则留空
+  secret: ""
+  # 重试次数
+  retry_count: 2
+
+# 时区，用于时间对齐与展示（与 Polymarket API 的 UTC 对齐时建议用 UTC）
+timezone: "UTC"
+
+# 未结算时用 Polymarket 官方 RTDS（Binance）价格预估 UP/DOWN，与官方同源、避免第三方 K 线不一致
+# 需先运行价格记录进程：python -m src.rtds_recorder --path .rtds_snapshots.json
+estimate:
+  use_rtds_estimate: false
+  rtds_price_store_path: ".rtds_snapshots.json"
+
+# 可选：日志级别 debug / info / warning / error
+log_level: "info"
